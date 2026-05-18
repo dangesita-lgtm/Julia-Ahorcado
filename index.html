@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Ahorcado Pop de Juliana</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, #ff4ecd, transparent 28%),
+        radial-gradient(circle at top right, #7c3aed, transparent 32%),
+        radial-gradient(circle at bottom left, #22d3ee, transparent 35%),
+        radial-gradient(circle at bottom right, #facc15, transparent 28%),
+        linear-gradient(135deg, #15162c, #2b1055, #111827);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 34px;
+      padding: 28px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: 2.9rem;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #ff4ecd, #facc15, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+    }
+
+    .subtitle {
+      color: #fdf2f8;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #22d3ee);
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.45);
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .score {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 14px;
+      border-radius: 18px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .score small {
+      display: block;
+      color: #fce7f3;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .score span {
+      display: block;
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #facc15;
+    }
+
+    .game-area {
+      display: grid;
+      grid-template-columns: 0.9fr 1.35fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .hangman-card,
+    .play-card {
+      background: rgba(15, 23, 42, 0.72);
+      border-radius: 28px;
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 0 35px rgba(255, 255, 255, 0.04);
+    }
+
+    .hangman-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    svg {
+      width: 100%;
+      max-width: 310px;
+      height: 320px;
+      margin: 0 auto;
+    }
+
+    .line {
+      stroke: #e5e7eb;
+      stroke-width: 6;
+      stroke-linecap: round;
+      fill: none;
+    }
+
+    .person {
+      stroke: #facc15;
+      stroke-width: 5;
+      stroke-linecap: round;
+      fill: none;
+      display: none;
+    }
+
+    .face {
+      fill: none;
+      stroke: #facc15;
+      stroke-width: 4;
+      display: none;
+    }
+
+    .status-text {
+      margin-top: 14px;
+      font-size: 1rem;
+      color: #fecdd3;
+      font-weight: 800;
+    }
+
+    .category {
+      text-align: center;
+      font-weight: 900;
+      color: #bae6fd;
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+    }
+
+    .hint {
+      background: rgba(236, 72, 153, 0.2);
+      border: 1px solid rgba(244, 114, 182, 0.38);
+      border-radius: 18px;
+      padding: 14px;
+      color: #fdf2f8;
+      line-height: 1.45;
+      font-size: 0.96rem;
+      margin-bottom: 20px;
+    }
+
+    .word {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 24px 0;
+      min-height: 60px;
+    }
+
+    .letter-box {
+      width: 38px;
+      height: 50px;
+      border-bottom: 4px solid #22d3ee;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.8rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: white;
+    }
+
+    .space-box {
+      width: 22px;
+      height: 50px;
+    }
+
+    .keyboard {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .key {
+      border: none;
+      padding: 11px 0;
+      border-radius: 13px;
+      background: #fdf2f8;
+      color: #831843;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 1rem;
+    }
+
+    .key:hover {
+      transform: translateY(-2px);
+      background: #f9a8d4;
+    }
+
+    .key.correct {
+      background: #86efac;
+      color: #14532d;
+      cursor: not-allowed;
+    }
+
+    .key.wrong {
+      background: #fca5a5;
+      color: #7f1d1d;
+      cursor: not-allowed;
+    }
+
+    .key:disabled {
+      opacity: 0.85;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .message {
+      margin-top: 20px;
+      min-height: 42px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.4;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .action {
+      border: none;
+      padding: 13px 20px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #22d3ee);
+      box-shadow: 0 12px 28px rgba(236, 72, 153, 0.38);
+      transition: all 0.2s ease;
+    }
+
+    .action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 35px rgba(34, 211, 238, 0.34);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #e0f2fe;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 850px) {
+      .game-area {
+        grid-template-columns: 1fr;
+      }
+
+      .scoreboard {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .keyboard {
+        grid-template-columns: repeat(7, 1fr);
+      }
+
+      h1 {
+        font-size: 2.2rem;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        padding: 18px;
+        border-radius: 22px;
+      }
+
+      .keyboard {
+        grid-template-columns: repeat(5, 1fr);
+      }
+
+      .letter-box {
+        width: 30px;
+        height: 42px;
+        font-size: 1.35rem;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      .scoreboard {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>Ahorcado Pop de Juliana</h1>
+      <p class="subtitle">
+        Adivina palabras de moda, maquillaje, música, redes, marcas, videojuegos y cultura pop.
+      </p>
+      <div class="tag">Juego especial para Juliana</div>
+    </div>
+
+    <div class="scoreboard">
+      <div class="score">
+        <small>Victorias</small>
+        <span id="wins">0</span>
+      </div>
+      <div class="score">
+        <small>Derrotas</small>
+        <span id="losses">0</span>
+      </div>
+      <div class="score">
+        <small>Intentos</small>
+        <span id="remaining">6</span>
+      </div>
+      <div class="score">
+        <small>Palabras</small>
+        <span id="played">0</span>
+      </div>
+    </div>
+
+    <div class="game-area">
+
+      <div class="hangman-card">
+        <svg viewBox="0 0 300 310">
+          <line x1="45" y1="285" x2="255" y2="285" class="line" />
+          <line x1="85" y1="285" x2="85" y2="40" class="line" />
+          <line x1="85" y1="40" x2="205" y2="40" class="line" />
+          <line x1="205" y1="40" x2="205" y2="78" class="line" />
+
+          <circle cx="205" cy="102" r="24" class="person" id="part1" />
+          <line x1="205" y1="126" x2="205" y2="190" class="person" id="part2" />
+          <line x1="205" y1="145" x2="168" y2="165" class="person" id="part3" />
+          <line x1="205" y1="145" x2="242" y2="165" class="person" id="part4" />
+          <line x1="205" y1="190" x2="174" y2="238" class="person" id="part5" />
+          <line x1="205" y1="190" x2="236" y2="238" class="person" id="part6" />
+
+          <circle cx="197" cy="98" r="2.5" class="face" id="face1" />
+          <circle cx="213" cy="98" r="2.5" class="face" id="face2" />
+          <path d="M196 113 Q205 120 214 113" class="face" id="face3" />
+        </svg>
+
+        <div class="status-text" id="wrongCount">
+          Errores: 0 de 6
+        </div>
+      </div>
+
+      <div class="play-card">
+        <div class="category" id="category">Categoría</div>
+
+        <div class="hint" id="hint">
+          Pista: aquí aparecerá una pista para Juliana.
+        </div>
+
+        <div class="word" id="word"></div>
+
+        <div class="keyboard" id="keyboard"></div>
+
+        <div class="message" id="message"></div>
+
+        <div class="controls">
+          <button class="action" onclick="newGame()">Nueva palabra</button>
+          <button class="action" onclick="showExtraHint()">Pista extra</button>
+          <button class="action" onclick="revealWord()">Revelar</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      Proyecto en HTML, CSS y JavaScript | Juego interactivo de vocabulario moderno
+    </div>
+  </div>
+
+  <script>
+    const words = [
+      { word: "zara", category: "Marca de moda", hint: "Marca muy conocida de ropa moderna.", extra: "Tiene vestidos, jeans, chaquetas y accesorios." },
+      { word: "bershka", category: "Marca de moda", hint: "Marca juvenil con ropa urbana y moderna.", extra: "Muy usada para outfits casuales." },
+      { word: "pull and bear", category: "Marca de moda", hint: "Marca de ropa casual y juvenil.", extra: "Tiene camisetas, jeans, chaquetas y ropa cómoda." },
+      { word: "stradivarius", category: "Marca de moda", hint: "Marca de ropa femenina con estilo moderno.", extra: "Suele tener prendas para looks juveniles." },
+      { word: "h and m", category: "Marca de moda", hint: "Marca internacional de ropa y accesorios.", extra: "Tiene ropa casual, básica y de tendencia." },
+      { word: "mango", category: "Marca de moda", hint: "Marca de ropa con estilo elegante y moderno.", extra: "Tiene prendas sobrias y combinables." },
+      { word: "nike", category: "Marca deportiva", hint: "Marca famosa de tenis y ropa deportiva.", extra: "Su logo es uno de los más reconocidos del mundo." },
+      { word: "adidas", category: "Marca deportiva", hint: "Marca de tenis, ropa deportiva y estilo urbano.", extra: "Tiene tres líneas como símbolo." },
+      { word: "puma", category: "Marca deportiva", hint: "Marca de ropa y tenis deportivos.", extra: "También se usa mucho en outfits urbanos." },
+      { word: "converse", category: "Marca de tenis", hint: "Marca famosa por sus tenis clásicos.", extra: "Sus tenis tipo bota son muy reconocidos." },
+
+      { word: "vans", category: "Marca de tenis", hint: "Marca asociada con estilo urbano y juvenil.", extra: "Muy usada con jeans y ropa casual." },
+      { word: "new balance", category: "Marca deportiva", hint: "Marca de tenis cómodos y muy de moda.", extra: "Se usan para looks casuales y deportivos." },
+      { word: "crocs", category: "Marca de calzado", hint: "Zapatos cómodos y coloridos.", extra: "Se pueden decorar con accesorios pequeños." },
+      { word: "shein", category: "Moda online", hint: "Tienda online famosa por ropa económica y variada.", extra: "Tiene ropa, accesorios y tendencias rápidas." },
+      { word: "forever veintiuno", category: "Marca de moda", hint: "Marca juvenil con ropa casual y moderna.", extra: "Su nombre original incluye un número." },
+      { word: "victoria secret", category: "Marca", hint: "Marca famosa por fragancias, ropa y productos de cuidado.", extra: "Tiene perfumes y splash muy conocidos." },
+      { word: "totto", category: "Marca de accesorios", hint: "Marca conocida por morrales y accesorios escolares.", extra: "Muy usada para colegio y viajes." },
+      { word: "kipling", category: "Marca de accesorios", hint: "Marca famosa por bolsos y morrales.", extra: "Muchas veces viene con un monito como llavero." },
+      { word: "miniso", category: "Tienda juvenil", hint: "Tienda con accesorios, peluches, maquillaje y objetos bonitos.", extra: "Tiene cosas cute para decorar y regalar." },
+      { word: "sanrio", category: "Cultura pop", hint: "Marca de personajes tiernos y coloridos.", extra: "Hello Kitty pertenece a este universo." },
+
+      { word: "rare beauty", category: "Maquillaje", hint: "Marca de maquillaje muy famosa en redes.", extra: "Fue creada por Selena Gomez." },
+      { word: "fenty beauty", category: "Maquillaje", hint: "Marca de maquillaje conocida por su variedad de tonos.", extra: "Fue creada por Rihanna." },
+      { word: "maybelline", category: "Maquillaje", hint: "Marca famosa por pestañinas, bases y labiales.", extra: "Se consigue en muchas tiendas." },
+      { word: "nyx", category: "Maquillaje", hint: "Marca de maquillaje colorida y juvenil.", extra: "Tiene labiales, sombras y delineadores." },
+      { word: "essence", category: "Maquillaje", hint: "Marca conocida por productos económicos y juveniles.", extra: "Tiene pestañinas y brillos muy populares." },
+      { word: "elf", category: "Maquillaje", hint: "Marca de maquillaje accesible y muy vista en redes.", extra: "Su nombre tiene tres letras." },
+      { word: "dior", category: "Belleza", hint: "Marca de lujo con perfumes y maquillaje.", extra: "También tiene moda de alta gama." },
+      { word: "chanel", category: "Belleza", hint: "Marca elegante de moda, perfumes y maquillaje.", extra: "Su perfume número 5 es muy famoso." },
+      { word: "mac", category: "Maquillaje", hint: "Marca profesional de maquillaje.", extra: "Es muy conocida por sus labiales." },
+      { word: "clinique", category: "Belleza", hint: "Marca de skincare y maquillaje.", extra: "Suele enfocarse en cuidado de la piel." },
+
+      { word: "cerave", category: "Skincare", hint: "Marca conocida por limpiadores y cremas hidratantes.", extra: "Muy recomendada para rutinas sencillas de piel." },
+      { word: "la roche posay", category: "Skincare", hint: "Marca de cuidado de la piel muy recomendada.", extra: "Es famosa por sus protectores solares." },
+      { word: "neutrogena", category: "Skincare", hint: "Marca de cuidado facial y corporal.", extra: "Tiene productos para limpieza e hidratación." },
+      { word: "nivea", category: "Cuidado personal", hint: "Marca clásica de cremas y productos de cuidado.", extra: "Su lata azul es muy reconocida." },
+      { word: "garnier", category: "Belleza", hint: "Marca de cuidado capilar y facial.", extra: "Tiene mascarillas, shampoos y agua micelar." },
+      { word: "loreal", category: "Belleza", hint: "Marca global de maquillaje, pelo y skincare.", extra: "Su frase famosa habla de valor personal." },
+      { word: "olaplex", category: "Cuidado del pelo", hint: "Marca famosa para reparar y cuidar el cabello.", extra: "Muy mencionada en rutinas capilares." },
+      { word: "moroccanoil", category: "Cuidado del pelo", hint: "Marca conocida por productos con aceite para el cabello.", extra: "Su color azul/turquesa es muy reconocible." },
+      { word: "batiste", category: "Cuidado del pelo", hint: "Marca famosa por shampoo seco.", extra: "Sirve para refrescar el pelo sin lavarlo." },
+      { word: "glossier", category: "Belleza", hint: "Marca de maquillaje con estilo natural y minimalista.", extra: "Muy asociada con el look limpio." },
+
+      { word: "taylor swift", category: "Cantante", hint: "Cantante famosa por sus eras, letras y conciertos.", extra: "Sus fans se llaman swifties." },
+      { word: "olivia rodrigo", category: "Cantante", hint: "Cantante pop conocida por canciones emocionales.", extra: "Tiene canciones como drivers license y vampire." },
+      { word: "sabrina carpenter", category: "Cantante", hint: "Cantante pop con estilo juvenil y divertido.", extra: "También ha sido actriz." },
+      { word: "ariana grande", category: "Cantante", hint: "Cantante famosa por su gran voz y canciones pop.", extra: "También ha actuado en series y películas." },
+      { word: "billie eilish", category: "Cantante", hint: "Cantante con estilo alternativo y voz suave.", extra: "Ha ganado premios importantes." },
+      { word: "dua lipa", category: "Cantante", hint: "Cantante pop con canciones bailables.", extra: "Tiene hits muy usados en playlists." },
+      { word: "selena gomez", category: "Cantante y actriz", hint: "Artista conocida por música, actuación y belleza.", extra: "También creó Rare Beauty." },
+      { word: "rihanna", category: "Cantante y empresaria", hint: "Cantante famosa que también creó una marca de maquillaje.", extra: "Su marca de belleza se llama Fenty Beauty." },
+      { word: "karol g", category: "Cantante", hint: "Cantante colombiana de música urbana.", extra: "También la llaman la Bichota." },
+      { word: "shakira", category: "Cantante", hint: "Cantante colombiana reconocida mundialmente.", extra: "Baila, canta y compone." },
+
+      { word: "aitana", category: "Cantante", hint: "Cantante española de pop.", extra: "Muy escuchada por público joven." },
+      { word: "lola indigo", category: "Cantante", hint: "Cantante española con canciones bailables.", extra: "También se relaciona mucho con baile." },
+      { word: "rosalia", category: "Cantante", hint: "Cantante española con estilo muy propio.", extra: "Mezcla pop, urbano y sonidos flamencos." },
+      { word: "emilia", category: "Cantante", hint: "Cantante argentina de pop urbano.", extra: "Muy popular en redes y playlists." },
+      { word: "maria becerra", category: "Cantante", hint: "Cantante argentina de música urbana.", extra: "Tiene colaboraciones con muchos artistas." },
+      { word: "tini", category: "Cantante", hint: "Cantante argentina famosa desde muy joven.", extra: "También fue actriz." },
+      { word: "camilo", category: "Cantante", hint: "Cantante colombiano con bigote muy característico.", extra: "Sus fans se llaman la tribu." },
+      { word: "sebastian yatra", category: "Cantante", hint: "Cantante colombiano de pop y baladas.", extra: "También ha cantado canciones para películas." },
+      { word: "morat", category: "Banda", hint: "Banda colombiana de pop con guitarras.", extra: "Sus canciones suelen hablar de amor y amistad." },
+      { word: "piso veintiuno", category: "Banda", hint: "Grupo colombiano de pop urbano.", extra: "Su nombre tiene un número." },
+
+      { word: "bts", category: "K-pop", hint: "Grupo coreano con una comunidad de fans enorme.", extra: "Sus fans se llaman ARMY." },
+      { word: "blackpink", category: "K-pop", hint: "Grupo femenino coreano muy famoso.", extra: "Una de sus integrantes se llama Lisa." },
+      { word: "newjeans", category: "K-pop", hint: "Grupo femenino coreano con estilo fresco y juvenil.", extra: "Su nombre combina dos palabras en inglés." },
+      { word: "stray kids", category: "K-pop", hint: "Grupo masculino coreano con música energética.", extra: "Tiene fans en muchos países." },
+      { word: "twice", category: "K-pop", hint: "Grupo femenino coreano muy conocido.", extra: "Su nombre significa dos veces en inglés." },
+      { word: "le sserafim", category: "K-pop", hint: "Grupo femenino coreano con estilo fuerte y moderno.", extra: "Su nombre es poco común y elegante." },
+      { word: "ive", category: "K-pop", hint: "Grupo femenino coreano popular entre adolescentes.", extra: "Su nombre tiene solo tres letras." },
+      { word: "aespa", category: "K-pop", hint: "Grupo femenino coreano con concepto futurista.", extra: "Mezcla música y estética digital." },
+      { word: "seventeen", category: "K-pop", hint: "Grupo coreano con muchos integrantes.", extra: "Su nombre parece un número en inglés." },
+      { word: "txt", category: "K-pop", hint: "Grupo masculino coreano de pop juvenil.", extra: "Su nombre completo es más largo, pero se abrevia en tres letras." },
+
+      { word: "tiktok", category: "Red social", hint: "App famosa por videos cortos.", extra: "Allí nacen muchos trends y challenges." },
+      { word: "instagram", category: "Red social", hint: "App para fotos, historias y reels.", extra: "Muy usada para compartir momentos." },
+      { word: "youtube", category: "Video", hint: "Plataforma para ver videos, música y tutoriales.", extra: "También tiene creadores de contenido." },
+      { word: "spotify", category: "Música", hint: "App para escuchar música y podcasts.", extra: "Sirve para crear playlists." },
+      { word: "netflix", category: "Streaming", hint: "Plataforma para ver series y películas.", extra: "Perfecta para una maratón." },
+      { word: "disney plus", category: "Streaming", hint: "Plataforma con películas, series y personajes famosos.", extra: "Tiene contenido de Disney, Pixar y Marvel." },
+      { word: "prime video", category: "Streaming", hint: "Plataforma para ver series y películas.", extra: "Es de Amazon." },
+      { word: "pinterest", category: "Inspiración", hint: "App para buscar ideas de moda, decoración y dibujos.", extra: "Sirve mucho para moodboards." },
+      { word: "capcut", category: "Edición", hint: "App para editar videos.", extra: "Muy usada para TikTok y reels." },
+      { word: "canva", category: "Diseño", hint: "Herramienta para crear diseños bonitos fácilmente.", extra: "Sirve para tareas, invitaciones y presentaciones." },
+
+      { word: "hello kitty", category: "Personaje", hint: "Personaje tierno de Sanrio.", extra: "Es una gatita muy famosa." },
+      { word: "kuromi", category: "Personaje", hint: "Personaje de Sanrio con estilo travieso.", extra: "Tiene una capucha negra con una calavera rosa." },
+      { word: "my melody", category: "Personaje", hint: "Personaje tierno de Sanrio.", extra: "Suele usar una capucha rosada." },
+      { word: "stitch", category: "Personaje", hint: "Personaje azul, divertido y algo desordenado.", extra: "Aparece en Lilo y Stitch." },
+      { word: "barbie", category: "Personaje", hint: "Muñeca y personaje icónico de moda y estilo.", extra: "También tuvo una película muy famosa." },
+      { word: "merlina", category: "Serie", hint: "Personaje con estilo oscuro, serio y misterioso.", extra: "Está relacionada con la familia Addams." },
+      { word: "harry potter", category: "Películas y libros", hint: "Historia de magia, colegio y hechizos.", extra: "Su escuela se llama Hogwarts." },
+      { word: "hogwarts", category: "Fantasía", hint: "Escuela de magia muy famosa.", extra: "Pertenece al mundo de Harry Potter." },
+      { word: "marvel", category: "Cine", hint: "Universo de superhéroes.", extra: "Tiene personajes como Spider-Man y Iron Man." },
+      { word: "spiderman", category: "Superhéroes", hint: "Superhéroe que lanza telarañas.", extra: "También se conoce como el hombre araña." },
+
+      { word: "roblox", category: "Videojuegos", hint: "Plataforma con muchos mundos y juegos.", extra: "Puedes personalizar tu avatar." },
+      { word: "minecraft", category: "Videojuegos", hint: "Juego de bloques, construcción y aventura.", extra: "Puedes construir casi cualquier cosa." },
+      { word: "fortnite", category: "Videojuegos", hint: "Juego famoso por skins, bailes y batallas.", extra: "Tiene eventos y colaboraciones." },
+      { word: "sims", category: "Videojuegos", hint: "Juego donde creas personajes y casas.", extra: "Permite simular vidas." },
+      { word: "nintendo", category: "Videojuegos", hint: "Marca famosa de consolas y juegos.", extra: "Tiene personajes como Mario y Zelda." },
+      { word: "mario bros", category: "Videojuegos", hint: "Personaje clásico de videojuegos.", extra: "Usa gorra roja y bigote." },
+      { word: "zelda", category: "Videojuegos", hint: "Saga de aventura y fantasía de Nintendo.", extra: "Link es uno de sus personajes principales." },
+      { word: "animal crossing", category: "Videojuegos", hint: "Juego tranquilo de aldeas, decoración y vecinos.", extra: "Tiene animalitos como personajes." },
+      { word: "just dance", category: "Videojuegos", hint: "Juego para bailar siguiendo coreografías.", extra: "Ideal para fiestas y retos." },
+      { word: "pokemon", category: "Videojuegos", hint: "Mundo de criaturas coleccionables.", extra: "Pikachu es uno de los más famosos." }
+    ];
+
+    const alphabet = "abcdefghijklmnñopqrstuvwxyz".split("");
+
+    let selected = null;
+    let selectedWord = "";
+    let guessedLetters = [];
+    let wrongLetters = [];
+    let maxErrors = 6;
+    let gameOver = false;
+
+    let wins = 0;
+    let losses = 0;
+    let played = 0;
+    let usedIndexes = [];
+
+    const wordContainer = document.getElementById("word");
+    const keyboard = document.getElementById("keyboard");
+    const category = document.getElementById("category");
+    const hint = document.getElementById("hint");
+    const message = document.getElementById("message");
+    const wrongCount = document.getElementById("wrongCount");
+    const winsDisplay = document.getElementById("wins");
+    const lossesDisplay = document.getElementById("losses");
+    const remainingDisplay = document.getElementById("remaining");
+    const playedDisplay = document.getElementById("played");
+
+    function normalizeText(text) {
+      return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function getRandomWord() {
+      if (usedIndexes.length === words.length) {
+        usedIndexes = [];
+      }
+
+      let index;
+
+      do {
+        index = Math.floor(Math.random() * words.length);
+      } while (usedIndexes.includes(index));
+
+      usedIndexes.push(index);
+      return words[index];
+    }
+
+    function newGame() {
+      selected = getRandomWord();
+      selectedWord = normalizeText(selected.word);
+
+      guessedLetters = [];
+      wrongLetters = [];
+      gameOver = false;
+      played++;
+
+      category.textContent = "Categoría: " + selected.category;
+      hint.textContent = "Pista para Juliana: " + selected.hint;
+      message.textContent = "";
+
+      hideHangman();
+      createKeyboard();
+      updateWord();
+      updateStats();
+    }
+
+    function createKeyboard() {
+      keyboard.innerHTML = "";
+
+      alphabet.forEach(letter => {
+        const button = document.createElement("button");
+        button.classList.add("key");
+        button.textContent = letter.toUpperCase();
+
+        button.addEventListener("click", function() {
+          chooseLetter(letter, button);
+        });
+
+        keyboard.appendChild(button);
+      });
+    }
+
+    function chooseLetter(letter, button) {
+      if (gameOver) return;
+
+      guessedLetters.push(letter);
+      button.disabled = true;
+
+      if (selectedWord.includes(letter)) {
+        button.classList.add("correct");
+      } else {
+        wrongLetters.push(letter);
+        button.classList.add("wrong");
+        showHangmanPart();
+      }
+
+      updateWord();
+      updateStats();
+      checkStatus();
+    }
+
+    function updateWord() {
+      wordContainer.innerHTML = "";
+
+      selectedWord.split("").forEach(letter => {
+        if (letter === " ") {
+          const space = document.createElement("div");
+          space.classList.add("space-box");
+          wordContainer.appendChild(space);
+          return;
+        }
+
+        const box = document.createElement("div");
+        box.classList.add("letter-box");
+
+        if (guessedLetters.includes(letter)) {
+          box.textContent = letter;
+        } else {
+          box.textContent = "";
+        }
+
+        wordContainer.appendChild(box);
+      });
+    }
+
+    function updateStats() {
+      wrongCount.textContent = "Errores: " + wrongLetters.length + " de " + maxErrors;
+      remainingDisplay.textContent = maxErrors - wrongLetters.length;
+      winsDisplay.textContent = wins;
+      lossesDisplay.textContent = losses;
+      playedDisplay.textContent = played;
+    }
+
+    function showHangmanPart() {
+      const number = wrongLetters.length;
+
+      const part = document.getElementById("part" + number);
+      if (part) {
+        part.style.display = "block";
+      }
+
+      if (number >= 1) {
+        document.getElementById("face1").style.display = "block";
+        document.getElementById("face2").style.display = "block";
+        document.getElementById("face3").style.display = "block";
+      }
+    }
+
+    function hideHangman() {
+      for (let i = 1; i <= maxErrors; i++) {
+        document.getElementById("part" + i).style.display = "none";
+      }
+
+      document.getElementById("face1").style.display = "none";
+      document.getElementById("face2").style.display = "none";
+      document.getElementById("face3").style.display = "none";
+    }
+
+    function checkStatus() {
+      const hasWon = selectedWord
+        .split("")
+        .every(letter => letter === " " || guessedLetters.includes(letter));
+
+      if (hasWon) {
+        wins++;
+        gameOver = true;
+        message.textContent = "¡Juliana ganó! La palabra era: " + selected.word.toUpperCase();
+        disableKeyboard();
+        updateStats();
+        return;
+      }
+
+      if (wrongLetters.length >= maxErrors) {
+        losses++;
+        gameOver = true;
+        message.textContent = "Fin del juego. La palabra era: " + selected.word.toUpperCase();
+        revealWord(false);
+        disableKeyboard();
+        updateStats();
+      }
+    }
+
+    function disableKeyboard() {
+      const buttons = document.querySelectorAll(".key");
+      buttons.forEach(button => {
+        button.disabled = true;
+      });
+    }
+
+    function showExtraHint() {
+      if (!selected || gameOver) return;
+      hint.textContent = "Pista extra para Juliana: " + selected.extra;
+    }
+
+    function revealWord(countAsLoss = true) {
+      if (!selected) return;
+
+      selectedWord.split("").forEach(letter => {
+        if (letter !== " " && !guessedLetters.includes(letter)) {
+          guessedLetters.push(letter);
+        }
+      });
+
+      updateWord();
+
+      if (!gameOver && countAsLoss) {
+        losses++;
+        gameOver = true;
+        message.textContent = "Palabra revelada: " + selected.word.toUpperCase();
+        disableKeyboard();
+        updateStats();
+      }
+    }
+
+    newGame();
+  </script>
+
+</body>
+</html>
